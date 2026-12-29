@@ -9,8 +9,14 @@ pub mod parsers;
 #[doc(hidden)]
 pub mod de;
 
+#[cfg(feature = "serde")]
+mod ser;
+
 pub use parsers::{BracketsQS, DelimiterQS, DuplicateQS, UrlEncodedQS};
 
 #[cfg(feature = "serde")]
 #[doc(inline)]
 pub use de::{from_bytes, from_str, Error, ErrorKind, ParseMode};
+
+#[cfg(feature = "serde")]
+pub use ser::to_string;

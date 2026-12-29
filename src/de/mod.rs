@@ -90,7 +90,7 @@ where
     }
 }
 
-/// An enum used to choose the parsing method for deserialization
+/// The query string format for serialization and deserialization.
 #[derive(Clone, Copy)]
 pub enum ParseMode {
     /// The simplest parser for querystring.

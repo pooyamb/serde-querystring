@@ -7,7 +7,7 @@ serde-querystring = { path = "." }
 [package]
 authors = ["Pouya M. B. <pooyamb@gmail.com>"]
 categories = ["encoding", "web-programming"]
-description = "A query string deserializer based on serde"
+description = "Query string serialization and deserialization with Serde"
 documentation = "https://docs.rs/serde-querystring"
 edition = "2021"
 keywords = ["serialization", "deserialization", "querystring", "serde"]
@@ -24,6 +24,8 @@ lexical = { version = "^7.0", optional = true, features = [
     "std",
     "parse-integers",
     "parse-floats",
+    "write-integers",
+    "write-floats",
 ], default-features = false }
 
 [dev-dependencies]
