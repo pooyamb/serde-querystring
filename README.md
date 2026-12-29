@@ -16,7 +16,7 @@
 </div>
 
 <br>
-A query string parser for rust with support for different parsing methods.
+A Rust library for parsing and serializing query strings in several formats.
 
 ## Install
 
@@ -54,6 +54,34 @@ let parsed: MyStruct = DuplicateQS::parse(b"foo=bar&foo=baz").deserialize().unwr
 ```
 
 There are also crates for `actix_web`(`serde-querystring-actix`) and `axum`(`serde-querystring-axum`) which provide extractors for their frameworks and can be used without directly relying on the core crate.
+
+## Serialization
+
+With the default `serde` feature, use `to_string` to write a struct or map
+without a leading `?`. Use the same mode to read it back.
+
+```rust
+use serde_querystring::{from_str, to_string, ParseMode};
+use std::collections::BTreeMap;
+
+let mut search = BTreeMap::new();
+search.insert("tags".to_owned(), vec!["C++".to_owned(), "ice cream".to_owned()]);
+let query = to_string(&search, ParseMode::Duplicate).unwrap();
+assert_eq!(query, "tags=C%2B%2B&tags=ice+cream");
+let parsed: BTreeMap<String, Vec<String>> = from_str(&query, ParseMode::Duplicate).unwrap();
+assert_eq!(parsed, search);
+```
+
+`None` fields are omitted. `UrlEncoded` accepts scalar values. For lists and
+tuples of scalars, choose `Duplicate` (repeated keys), `Delimiter(b',')`
+(comma-separated values), or `Brackets` (indexed keys). Only `Brackets` supports
+nested maps, structs and enum variants with data. In that mode, `[` and `]`
+are reserved in field names.
+
+Serialization fails for unrepresentable values such as a list of structs,
+an empty list in duplicate or bracket mode, or a delimited list ending in
+an empty string. The delimiter must be a visible ASCII character other than
+`&`, `%` or `#` and must not occur inside an encoded element.
 
 ## Parsers
 

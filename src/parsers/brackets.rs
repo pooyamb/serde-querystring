@@ -526,11 +526,11 @@ mod de {
             let last_pair = self.0.last().expect("Values iterator can't be empty");
             if let Some(subkey) = last_pair.0.subkey() {
                 let scratch = self.1;
-                let pairs = BracketsQS::from_pairs(self.0.into_iter())
+                let (variant, pairs) = BracketsQS::from_pairs(self.0.into_iter())
                     .pairs
-                    .remove(subkey.0)
-                    .unwrap();
-                seed.deserialize(RawSlice(subkey.0).into_deserializer(scratch))
+                    .remove_entry(subkey.decode(scratch).as_ref())
+                    .ok_or_else(|| Error::new(ErrorKind::InvalidType))?;
+                seed.deserialize(DecodedSlice(variant).into_deserializer(scratch))
                     .map(move |v| (v, Self(pairs, scratch)))
             } else {
                 let scratch = self.1;
